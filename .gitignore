@@ -1,1 +1,6 @@
+.env
+certs
+
 node_modules
+coverage
+dist
