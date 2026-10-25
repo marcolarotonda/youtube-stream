@@ -14,10 +14,3 @@ export class UnauthorizedOperationError extends AppError {
         this.name = 'UnauthorizedOperationError';
     }
 }
-
-export class NotImplementedError extends AppError {
-    constructor(operation: string) {
-        super(`Not implemented: ${operation}`, 501);
-        this.name = 'NotImplementedError';
-    }
-}

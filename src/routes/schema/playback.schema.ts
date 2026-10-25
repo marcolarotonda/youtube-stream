@@ -41,6 +41,7 @@ export const putPlaybackSchema = {
         response: {
             200: PlaybackStateSchema,
             403: MessageSchema,
+            409: MessageSchema,
         },
     },
 };
