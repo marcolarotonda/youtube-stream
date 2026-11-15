@@ -227,3 +227,27 @@ describe('get /playback/stream', () => {
         }
     });
 });
+
+describe('closing the app with an open /playback/stream', () => {
+    it('ends the stream so close() does not wait for the client', async () => {
+        const closingApp = initApp(decorators, playbackRoutes);
+        await closingApp.listen({ port: 0 });
+        const address = closingApp.server.address();
+        const port = typeof address === 'object' && address ? address.port : 0;
+        mockPlaybackService.retrieve.mockReturnValue(stopped);
+
+        const response = await fetch(
+            `http://127.0.0.1:${port}/playback/stream`,
+        );
+        const reader = response.body!.getReader();
+        await reader.read(); // consume the initial state
+
+        const closed = closingApp.close().then(() => 'closed');
+        const timeout = new Promise((resolve) =>
+            setTimeout(() => resolve('timeout'), 2000),
+        );
+
+        expect(await Promise.race([closed, timeout])).toBe('closed');
+        expect((await reader.read()).done).toBe(true);
+    });
+});

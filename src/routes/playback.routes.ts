@@ -2,7 +2,7 @@ import { requireRole } from '@/hooks/auth.hooks.js';
 import type { PlaybackState } from '@/service/playback.service.js';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import type { FastifyInstance } from 'fastify';
-import type { OutgoingHttpHeaders } from 'node:http';
+import type { OutgoingHttpHeaders, ServerResponse } from 'node:http';
 
 import {
     getPlaybackSchema,
@@ -33,6 +33,15 @@ const playbackRoutes = async (app: FastifyInstance) => {
     );
 
     const streamClients = new Set<StreamClient>();
+    const openStreams = new Set<ServerResponse>();
+
+    // close() waits for every open connection and an SSE response never ends
+    // by itself: end the streams first (clients reconnect on their own)
+    typedApp.addHook('preClose', async () => {
+        for (const stream of openStreams) {
+            stream.end();
+        }
+    });
 
     typedApp.playbackEventsService.onChange((state) => {
         for (const send of streamClients) {
@@ -65,6 +74,7 @@ const playbackRoutes = async (app: FastifyInstance) => {
 
             send(typedApp.playbackService.retrieve());
             streamClients.add(send);
+            openStreams.add(reply.raw);
 
             const heartbeat = setInterval(() => {
                 // guards a client-disconnect race that can't be reproduced deterministically in tests
@@ -78,6 +88,7 @@ const playbackRoutes = async (app: FastifyInstance) => {
             req.raw.on('close', () => {
                 clearInterval(heartbeat);
                 streamClients.delete(send);
+                openStreams.delete(reply.raw);
             });
         },
     );

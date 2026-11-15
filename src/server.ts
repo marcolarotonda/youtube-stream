@@ -11,6 +11,7 @@ import { createDb } from './db/db.js';
 import { createHealthService } from './service/health.service.js';
 import { createPlaybackEventsService } from './service/playback-events.service.js';
 import { createPlaybackService } from './service/playback.service.js';
+import { registerGracefulShutdown } from './shutdown.js';
 
 const start = async () => {
     const config = readConfig();
@@ -32,6 +33,7 @@ const start = async () => {
         app.log.error(err);
         process.exit(1);
     }
+    registerGracefulShutdown(app);
 };
 
 await start();
