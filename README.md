@@ -23,12 +23,12 @@ starts it in Docker with the others. See [dev/README.md](https://github.com/marc
 
 ## Commands
 
-| Command | |
-|---|---|
-| `npm run dev` | server in watch mode (needs the variables of [`.env.example`](.env.example)) |
-| `npm run test:run` | tests |
-| `npm run lint`, `npm run format`, `npm run typecheck` | |
-| `npm run build` | compiles to `dist/` |
+| Command                                               |                                                                              |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `npm run dev`                                         | server in watch mode (needs the variables of [`.env.example`](.env.example)) |
+| `npm run test:run`                                    | tests                                                                        |
+| `npm run lint`, `npm run format`, `npm run typecheck` |                                                                              |
+| `npm run build`                                       | compiles to `dist/`                                                          |
 
 ## Image
 
